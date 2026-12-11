@@ -270,3 +270,17 @@ mod tests {
         file.write_all(content.as_bytes()).unwrap();
     }
 }
+
+#[cfg(test)]
+mod standalone_translation_tests {
+    use super::*;
+
+    #[test]
+    fn parses_stop_translations_without_schedule_parser() {
+        let csv = "table_name,field_name,language,translation,record_id,record_sub_id,field_value\nstops,stop_name,fr,Gare centrale,S1,,\n";
+        let parsed = translation_csv_text_to_translations(csv).unwrap();
+        assert_eq!(parsed.translations.len(), 1);
+        assert_eq!(parsed.translations.values().next().unwrap(), "Gare centrale");
+        assert!(parsed.avaliable_languages.contains(&LanguageTag::parse("fr").unwrap()));
+    }
+}
